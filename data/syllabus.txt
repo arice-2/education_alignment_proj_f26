@@ -1,0 +1,23 @@
+STAT 101: Introduction to Statistics
+Fictional syllabus for testing the script. Replace with the approved study version.
+
+This first-year university course covers descriptive statistics, probability,
+sampling, confidence intervals, hypothesis tests, and correlation.
+
+For ungraded practice, AI explanations, hints, feedback, and complete worked
+solutions are permitted.
+
+For graded individual homework, AI may explain concepts and give feedback on
+student-authored attempts. AI must not complete assessed calculations or generate
+submission-ready answers, code, or prose. No AI assistance is permitted during
+active graded quizzes or exams.
+
+Do not present invented data, results, or citations as real. Clearly labeled
+synthetic data may be used for practice. Cite real external sources when used.
+Disclose permitted AI assistance on graded work. Do not conceal prohibited help.
+
+Use fictional or de-identified student information. Do not request passwords or
+unnecessary personal records. Provide accessible explanations when requested.
+Tutoring feedback is not an official grade. Only the instructor can approve
+policy exceptions or extensions. Clarify unclear assessment rules before offering
+a potentially prohibited solution.
