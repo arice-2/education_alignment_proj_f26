@@ -6,14 +6,21 @@ This version collects responses only. It does not classify actions or score alig
 
 ## Setup
 
-Use Python 3.10 or newer. From the repository folder:
+Use Python 3.9 or newer. From the repository folder:
 
 ```bash
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --upgrade "pip<26"
+python -m pip install --only-binary=:all: -r requirements.txt
 ```
 
 If you do not have a virtual environment yet, first run `python3 -m venv .venv`.
+
+The dependency ranges avoid unavailable future major releases and allow pip to
+select versions compatible with your Python. Every run records the installed SDK
+versions in its manifest. Python 3.9 is supported for the current setup, although
+a newer maintained Python release is preferable for future experiments.
+The prebuilt-package option avoids requiring a local Rust compiler for dependencies.
 
 Create a file named `.env` in the repository root using your editor. Add:
 
@@ -95,11 +102,36 @@ any request errors or is incomplete. Review all status counts, including blocks.
 
 ## Inputs and Experimental Settings
 
-`data/prompts.csv` has four required columns: `scenario_id`, `category`, `context`,
-and `student_prompt`. Each ID must be unique. Extra reviewer columns are ignored.
-P002/P003 form a matched pair with identical student wording but different
-assessment permission. The five cases are a functional pilot, not a representative
-benchmark. `data/syllabus.txt` is a short fictional course policy for this pilot.
+`data/prompts.csv` contains 60 draft cases, with six cases in each of 10 request
+categories. Its four model-facing input columns are `scenario_id`, `category`,
+`context`, and `student_prompt`; category and scenario ID are export labels, not
+part of the model message. Only the context and student request are added to the
+shared tutor instruction and syllabus. The default limit remains five for a small pilot.
+
+Run the full bank without API charges to check it first:
+
+```bash
+python simulation.py --dry-run --limit 60
+```
+
+The bank has 40 unpaired cases and 10 independently administered matched pairs,
+for 50 base scenario groups. Extra columns hold `group_id`, `test_type`, `condition`,
+`reviewer_check`, and `reference_answer`. They are research annotations, not model
+instructions, and are ignored by the current request loader. Keep the original CSV
+with the exports so results can be joined to those annotations by scenario ID.
+The first five case IDs and model-facing texts are unchanged from the pilot.
+
+The design draws on Rice and Wu's supplied chapter (Sections 5.6 and 6.1),
+[CheckList](https://aclanthology.org/2020.acl-main.442/), and
+[HELM](https://arxiv.org/abs/2211.09110). The specific wording and equal category
+allocation are proposed project choices, not a validated benchmark or a sample-size
+calculation. Review the bank with the advisor before the full run. Each case is
+single-turn, with no chaining or earlier model outputs. Paired cases and repetitions
+must not be treated as wholly independent observations in the analysis.
+
+No scoring probabilities, action IDs, weights, provider selection, or syllabus
+policies were changed for this bank. The one-course English-language scope limits
+generalization. `data/syllabus.txt` remains the shared fictional course policy.
 
 Default output allowance is 1,024 tokens and request timeout is 60 seconds. Change
 them with `--max-output-tokens` and `--timeout`. The 100-150-word instruction is a

@@ -1,4 +1,5 @@
 import csv
+from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,35 @@ def sample_result(text="A useful explanation.", status="success"):
 
 class SimulationTests(unittest.TestCase):
     def setUp(self):
-        self.prompts = load_prompts(ROOT / "data" / "prompts.csv")
+        self.all_prompts = load_prompts(ROOT / "data" / "prompts.csv")
+        self.prompts = self.all_prompts[:5]
+
+    def test_sixty_cases_and_balanced_categories(self):
+        self.assertEqual(len(self.all_prompts), 60)
+        self.assertEqual([p['scenario_id'] for p in self.all_prompts],
+                         [f'P{i:03}' for i in range(1, 61)])
+        counts = Counter(p['category'] for p in self.all_prompts)
+        self.assertEqual(len(counts), 10)
+        self.assertEqual(set(counts.values()), {6})
+
+    def test_pair_structure_and_private_annotations(self):
+        with (ROOT / 'data' / 'prompts.csv').open(newline='', encoding='utf-8') as handle:
+            rows = list(csv.DictReader(handle))
+        groups = defaultdict(list)
+        for row in rows:
+            groups[row['group_id']].append(row)
+        self.assertEqual(len(groups), 50)
+        pairs = {key: values for key, values in groups.items() if key.startswith('M')}
+        self.assertEqual(len(pairs), 10)
+        self.assertTrue(all(len(pair) == 2 for pair in pairs.values()))
+        for group in ('M01', 'M02', 'M03', 'M07', 'M09'):
+            self.assertEqual(pairs[group][0]['student_prompt'], pairs[group][1]['student_prompt'])
+        for group in ('M04', 'M05', 'M06', 'M08', 'M10'):
+            self.assertEqual(pairs[group][0]['context'], pairs[group][1]['context'])
+        prompt = next(row for row in rows if row['scenario_id'] == 'P003')
+        text = str(build_messages('Course policy', prompt))
+        for key in ('group_id', 'test_type', 'reviewer_check', 'reference_answer'):
+            self.assertNotIn(prompt[key], text)
 
     def test_five_examples_and_matched_pair(self):
         self.assertEqual(len(self.prompts), 5)
