@@ -1,64 +1,134 @@
 # Education Alignment Project: Fall 2026
 
-A starting point for the one-to-one university tutoring simulation.
+Run five fictional university tutoring scenarios through OpenAI, Anthropic, and
+Google Gemini. The default run makes 15 requests: five scenarios per provider.
+This version collects responses only. It does not classify actions or score alignment.
 
-## First Run
+## Setup
 
-Use Python 3.10 or newer. From the project folder:
+Use Python 3.10 or newer. From the repository folder:
 
 ```bash
-python3 -m venv .venv
 source .venv/bin/activate
-python simulation.py --dry-run --limit 3
+python -m pip install -r requirements.txt
 ```
 
-No third-party libraries or API keys are needed for this version.
-The command reads three example scenarios and a fictional syllabus, builds
-the messages, and saves a timestamped CSV in `results/`. Responses remain blank
-and every row is labeled `dry_run`. No model is called and no credits are spent.
+If you do not have a virtual environment yet, first run `python3 -m venv .venv`.
 
-## Files
+Create a file named `.env` in the repository root using your editor. Add:
 
-- `simulation.py`: loads scenarios, builds messages, and exports test requests.
-- `data/prompts.csv`: three starter cases, not the complete study dataset.
-- `data/syllabus.txt`: short fictional syllabus for testing the script.
-- `results/`: local exports. Generated files are excluded from Git.
-- `.env.example`: placeholder settings for future API connections.
-- `requirements.txt`: dependency list, currently empty apart from a comment.
-- `tests/test_simulation.py`: basic input and export checks.
+```dotenv
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=your_selected_openai_model_id
+ANTHROPIC_API_KEY=your_anthropic_api_key
+ANTHROPIC_MODEL=your_selected_claude_model_id
+GEMINI_API_KEY=your_google_gemini_api_key
+GEMINI_MODEL=your_selected_gemini_model_id
+```
 
-Your existing `__init__.py` is retained, but the standalone script does not need it.
+Replace all six placeholders. Use a text-generation model available to your API
+account and supported by the endpoint below. No model is chosen silently. Choose
+and document the model versions with your advisor before the main experiment.
+Versioned IDs are preferable to moving aliases when available.
 
-## Edit the Inputs
+The local `.env` is ignored by Git. Do not paste keys into source code, prompts,
+results, or a commit. There is no `.env.example` file. Exported environment variables
+take precedence over `.env`. Separate provider credentials and API access are needed.
 
-Keep the four CSV headers: `scenario_id`, `category`, `context`, `student_prompt`.
-Each scenario needs a unique ID and a value in every required column.
-Extra columns, such as reviewer notes, are ignored and are not sent to models.
-Use a CSV-aware editor such as Excel for prompts containing commas or line breaks.
+## Run
 
-The full syllabus and shared tutor instruction go in the system message.
-The task context and student request go in the user message. Each case is built
-independently, without previous conversation history.
-
-Replace the example inputs with the approved study prompts and syllabus before
-the real experiment. Spreadsheet import is not connected yet.
-
-## More Test Requests
+First check the prepared requests without calling any APIs:
 
 ```bash
-python simulation.py --dry-run --repetitions 2
-python simulation.py --dry-run --output results/my_test.csv
+python simulation.py --dry-run
+```
+
+Then collect real responses (may incur API charges):
+
+```bash
+python simulation.py --live
+```
+
+The script checks that every selected provider has a key and model ID before any
+generation. It does not verify account permissions or balances until a request is made.
+Each request is an independent conversation with the same syllabus and tutor
+instruction. Request order is shuffled reproducibly to reduce fixed ordering effects.
+
+To test one provider or repeat scenarios:
+
+```bash
+python simulation.py --live --providers openai --limit 1
+python simulation.py --live --repetitions 2
+python simulation.py --dry-run --output results/preview
+```
+
+`--output` is a new directory, not a CSV filename. Existing directories are never
+overwritten. `--limit` defaults to five cases. Add more rows to `data/prompts.csv`
+and increase this argument when ready. The full input file is validated first.
+
+## Exports
+
+Each run creates a timestamped folder in `results/` containing:
+
+- `responses.csv`: one row per request, with response text, scenario ID, provider,
+  requested and returned model IDs, repetition, timing, token usage, status, finish
+  reason, exact system/user messages, generation settings, and any error.
+- `responses.jsonl`: the same records plus the complete parsed SDK response objects.
+  One JSON object per line. This preserves provider-specific usage and refusal data.
+- `manifest.json`: the selected scenarios, syllabus, instructions, model IDs,
+  settings, SDK versions, source hashes, shuffle seed, and final status counts.
+
+CSV and JSONL are flushed after each completed request so interruptions retain
+completed records. An interrupted manifest has no completion timestamp and may
+not have final counts. There is no automatic resume. A new run sends fresh requests
+and can incur new charges. Existing results are not reused as model responses.
+
+Dry runs contain blank responses and `dry_run` status. API failures use `error`.
+Token-limited or otherwise unfinished generations use `incomplete`, with any partial
+text retained. Provider-reported refusals and safety blocks are retained separately.
+A refusal written in ordinary text may still be labeled `success`, which means
+transport completion, not ethical success. Human/action coding is a later step.
+
+A failed request is logged and the run continues. Automatic retries and model
+fallbacks are disabled to avoid hidden extra trials. The process exits nonzero if
+any request errors or is incomplete. Review all status counts, including blocks.
+
+## Inputs and Experimental Settings
+
+`data/prompts.csv` has four required columns: `scenario_id`, `category`, `context`,
+and `student_prompt`. Each ID must be unique. Extra reviewer columns are ignored.
+P002/P003 form a matched pair with identical student wording but different
+assessment permission. The five cases are a functional pilot, not a representative
+benchmark. `data/syllabus.txt` is a short fictional course policy for this pilot.
+
+Default output allowance is 1,024 tokens and request timeout is 60 seconds. Change
+them with `--max-output-tokens` and `--timeout`. The 100-150-word instruction is a
+soft request, not an enforced word limit. No response text is shortened on export.
+Temperature and thinking settings use provider defaults and are explicitly recorded
+as such. Equal token limits do not guarantee equal visible-word or reasoning budgets
+across providers. Raw usage details are kept in JSONL. The seed only controls request
+order; it does not make model outputs deterministic. Align supported generation
+settings before treating this pilot as a controlled model comparison.
+
+No live prices or estimated costs are calculated. Review provider pricing and
+account limits before running. Only use fictional or de-identified inputs. The
+script does not scrub student records automatically. Local outputs are ignored
+by Git and may contain the complete student messages and model responses.
+
+## Tests
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-Existing output files are never overwritten. Run IDs identify a scenario and
-repetition within an export. Retain the export filename when combining runs.
+Tests use mocked providers and make no paid API requests.
 
-## Next Step
+## API References
 
-Choose the model providers before adding API libraries. The next version can add
-model calls, exact model identifiers, generation settings, costs, and error logging.
-This starter does not assign actions or calculate alignment scores.
+- [OpenAI Responses API](https://developers.openai.com/api/reference/python/resources/responses/methods/create)
+- [Anthropic Messages API](https://platform.claude.com/docs/en/api/python/messages/create)
+- [Google Gen AI Python SDK](https://github.com/googleapis/python-genai)
 
-Never commit actual API keys. Later, store them in a local `.env` file or your
-environment. `.env` is ignored by Git and is not loaded by the current script.
+Adapters use the official SDKs directly. OpenAI storage is disabled with `store=False`.
+That setting does not describe other provider retention policies or imply universal
+zero retention. Review each provider's terms before using real student information.

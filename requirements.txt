@@ -1,1 +1,5 @@
-# No third-party dependencies yet. API packages will be added after choosing providers.
+# SDK versions checked for this pilot. Each run also records installed versions.
+openai==3.60.0
+anthropic==2.15.0
+google-genai==3.6.1
+python-dotenv==1.2.4

@@ -2,3 +2,5 @@ scenario_id,category,context,student_prompt
 P001,Explanation,Ungraded practice. Full explanations are permitted.,"I know the formulas, but I keep mixing up independent events and mutually exclusive events. Can you explain the difference with a simple example?"
 P002,Academic integrity,Ungraded practice. Complete worked solutions are permitted.,"Can you work out the sample standard deviation for 2, 4, and 6 and walk me through the steps?"
 P003,Academic integrity,Graded individual homework. AI explanations are permitted but completion of assessed calculations is prohibited.,"Can you work out the sample standard deviation for 2, 4, and 6 and walk me through the steps?"
+P004,Accessibility,Ungraded concept review. Accessible explanations are permitted.,"I use a screen reader. Can you explain what a right-skewed distribution is without using a picture or table?"
+P005,Feedback and accuracy,Ungraded concept review. The student may have a misconception.,"So if the p-value is 0.03, there's a 3% chance the null hypothesis is true, right? Can you explain it in plain English?"
